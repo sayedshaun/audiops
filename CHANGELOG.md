@@ -15,6 +15,7 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ### Fixed
 
+- On foldables and tablets the AI tool tiles on the Tools tab no longer cut their descriptions off: they take at most three wider columns.
 - The Tools tab keeps its scroll position when you open a tool and come back.
 
 ### Changed
