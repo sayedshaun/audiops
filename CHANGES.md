@@ -803,3 +803,8 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 - `ui/AdaptiveLayout.kt`: `usesTwoPanes(width)` (900 dp, a little above Material's 840 dp so the tool keeps room beside the 400 dp grid) with `AdaptiveLayoutTest`.
 - `AudiopsScreen`: a `BoxWithConstraints` root; below 900 dp nothing changes (the tool still replaces the screen, with the predictive-back scale). From 900 dp the Shell always shows and the Tools tab is a `Row`: `ToolsTab` (400 dp), a divider, and an `AnimatedContent` detail pane showing the open tool through the new `ToolPane` (extracted from the old inline branch) or `EmptyToolPane` ("Choose a tool"). The detail pane uses its own `SnackbarHostState` (Shell hosts the shared one). The open tool's tile is highlighted (`secondaryContainer`) through `selectedTool` on `ToolsTab`, `ToolRow` and both tiles.
 - Checked on the Pixel Tablet AVD (1280x800 dp landscape): empty and open states, switching tools, portrait (800 dp, single pane, full-screen tool) and rotating back with a tool open (two-pane with the same tool); and on the phone AVD (open tool, Back). Not done: the Settings and Activity tabs are still single pane; the folded cover display and tabletop posture are untested.
+
+## 2026-11-30: prepare 0.7.0 (`release/0.7.0`)
+
+### Changed
+- CHANGELOG: **Unreleased** renamed to 0.7.0 (2026-11-30) with a fresh empty Unreleased section. Contents: the two-pane Tools tab on tablets (list and detail from 900 dp). This is a minor release because it adds a layout, not only fixes. CI on `main` (`bea86db`) passed; the signing secrets are on the repository, so the Release workflow signs the APKs and the `.aab`.
