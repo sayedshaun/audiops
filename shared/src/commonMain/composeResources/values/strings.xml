@@ -13,6 +13,8 @@
     <!-- Tools tab -->
     <string name="home_subtitle">On-device audio AI. Nothing leaves your phone.</string>
     <string name="home_recent">Recently used</string>
+    <string name="two_pane_empty_title">Choose a tool</string>
+    <string name="two_pane_empty_body">Its options appear here.</string>
     <string name="banner_processing">Processing %1$d</string>
     <string name="category_ai">AI</string>
     <string name="category_clean_up">Clean up</string>
