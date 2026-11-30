@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -68,6 +70,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarState
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -116,7 +120,6 @@ import com.audiops.shared.resources.action_record
 import com.audiops.shared.resources.app_name
 import com.audiops.shared.resources.badge_android_only
 import com.audiops.shared.resources.banner_processing
-import com.audiops.shared.resources.home_footer
 import com.audiops.shared.resources.home_recent
 import com.audiops.shared.resources.home_subtitle
 import com.audiops.shared.resources.meeting_live
@@ -149,6 +152,9 @@ fun AudiopsScreen(viewModel: AudiopsViewModel, appVersion: String) {
     val speakerTemplate = stringResource(Res.string.meeting_speaker, SPEAKER_NUMBER)
     SideEffect { viewModel.speakerName = { number -> speakerTemplate.replace(SPEAKER_NUMBER, number.toString()) } }
     val snackbar = remember { SnackbarHostState() }
+    // The Tools tab leaves composition while a tool (or another tab) is open, so its scroll position lives here.
+    val toolsListState = rememberLazyListState()
+    val toolsBarState = rememberTopAppBarState()
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbar.showSnackbar(it.text()) }
@@ -283,6 +289,8 @@ fun AudiopsScreen(viewModel: AudiopsViewModel, appVersion: String) {
                 ) { tab ->
                     when (tab) {
                         Tab.TOOLS -> ToolsTab(
+                            listState = toolsListState,
+                            barState = toolsBarState,
                             state = state,
                             meeting = meeting,
                             onShowMeeting = { viewModel.open(Tool.MEETING) },
@@ -414,6 +422,8 @@ private fun TabIcon(item: TabItem, activeJobs: Int) {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ToolsTab(
+    listState: LazyListState,
+    barState: TopAppBarState,
     state: AudiopsState,
     meeting: MeetingState,
     onShowMeeting: () -> Unit,
@@ -426,7 +436,7 @@ private fun ToolsTab(
     val pickRecording = rememberAudioPicker(onChoose)
     val recorder = rememberRecorder(onChoose, onRecordFailed)
     KeepScreenOn(recorder.state.recording)
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(barState)
     val titleSubtitle = rememberTitleBarSubtitle()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -448,6 +458,7 @@ private fun ToolsTab(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = ((maxWidth - 32.dp + TileGap) / (TileMinWidth + TileGap)).toInt().coerceAtLeast(1)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -503,14 +514,6 @@ private fun ToolsTab(
                             ToolRow(row, columns, unsupported, onOpen, featured = category == ToolCategory.AI)
                         }
                     }
-                }
-                item(key = "footer") {
-                    Text(
-                        stringResource(Res.string.home_footer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 16.dp),
-                    )
                 }
             }
         }

@@ -769,3 +769,15 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 ### Changed
 - AGENTS.md → Repository rules: user-visible features update `website/` (and the README) in the same pull request; the Website workflow deploys it on `main`. The site was last updated for 0.3.0, so it is behind 0.4–0.6.
 - Website and README brought up to 0.6.1: on-device audio AI tagline, fifteen tools, Live meeting, speaker labels and naming, sentences at pauses, sound suggestions, Kokoro voices, a Languages section (website) and a multilingual bullet (README), voice prints in Privacy, roadmap without the shipped items (speaker labels, sound detection) and with multilingual live captions and NPU. New screenshots from the emulator (demo status bar): Tools, Live meeting, naming speakers, transcript with names; the 0.3-era screenshots were removed. Rendered with headless Chrome to check.
+
+## 2026-11-30: Tools tab keeps its scroll position (`fix/tools-scroll-position`)
+
+### Fixed
+- `ToolsTab` left composition while a tool or another tab was open, so its `LazyColumn` state and the collapsing title bar state were recreated at the top. `AudiopsScreen` now owns `rememberLazyListState()` and `rememberTopAppBarState()` and passes them in. Compiles; not yet checked on the emulator.
+
+## 2026-11-30: Settings polish, Privacy page, website privacy policy
+
+### Changed
+- Settings: `SettingsPage` now has `APPEARANCE` (Theme, Dynamic color, Pure black) and `PRIVACY` (four text cards, strings `privacy_*`); `ABOUT` was removed and its rows (Version, Privacy, Source code, License) sit in the main About group beside Open-source licenses. Summaries of every row (model purposes, licences, storage, notifications) were shortened to one line, and the model titles `model_meeting` and `model_sounds` to "Voice detection" and "Sound tagger". Licence rows now show the licence and author only (the MUSDB18-HQ and Supertonic restriction notes remain in Third-party notices).
+- Tools tab: the footer note (`home_footer`) was removed.
+- Website: `privacy.html` (privacy policy: what stays on the phone, internet use, permissions, what is kept, what is not done, control, contact), linked from the Privacy section and the footer of `index.html`; `.prose` styles in `styles.css`. Rendered with headless Chrome at desktop and phone width.

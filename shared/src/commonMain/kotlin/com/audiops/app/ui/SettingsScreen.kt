@@ -151,8 +151,14 @@ import com.audiops.shared.resources.license_supertonic_summary
 import com.audiops.shared.resources.license_whisper
 import com.audiops.shared.resources.license_whisper_summary
 import com.audiops.shared.resources.open_link
-import com.audiops.shared.resources.settings_about
-import com.audiops.shared.resources.settings_about_summary
+import com.audiops.shared.resources.privacy_device_body
+import com.audiops.shared.resources.privacy_device_title
+import com.audiops.shared.resources.privacy_files_body
+import com.audiops.shared.resources.privacy_files_title
+import com.audiops.shared.resources.privacy_internet_body
+import com.audiops.shared.resources.privacy_internet_title
+import com.audiops.shared.resources.privacy_voices_body
+import com.audiops.shared.resources.privacy_voices_title
 import com.audiops.shared.resources.settings_app_license
 import com.audiops.shared.resources.settings_app_license_summary
 import com.audiops.shared.resources.settings_default_language
@@ -319,8 +325,8 @@ private const val NOTICES_FILE = "files/third_party_notices.txt"
 private const val SOURCE_URL = "https://github.com/sayedshaun/audiops"
 private const val LICENSE_URL = "https://github.com/sayedshaun/audiops/blob/main/LICENSE"
 
-/** Settings has a main page and sub-pages: downloaded models (Storage), About and Licenses. */
-private enum class SettingsPage { MAIN, MODELS, ABOUT, LICENSES }
+/** Settings has a main page and sub-pages: Appearance, downloaded models (Storage), Privacy and Licenses. */
+private enum class SettingsPage { MAIN, APPEARANCE, MODELS, PRIVACY, LICENSES }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -352,6 +358,8 @@ fun SettingsScreen(
             onOpen = { page = it },
         )
 
+        SettingsPage.APPEARANCE -> AppearancePage(settings, actions, onBack = { page = SettingsPage.MAIN })
+
         SettingsPage.MODELS -> ModelsPage(
             modelStorage = modelStorage,
             busy = busy,
@@ -359,7 +367,7 @@ fun SettingsScreen(
             onBack = { page = SettingsPage.MAIN },
         )
 
-        SettingsPage.ABOUT -> AboutPage(appVersion, onBack = { page = SettingsPage.MAIN })
+        SettingsPage.PRIVACY -> PrivacyPage(onBack = { page = SettingsPage.MAIN })
 
         SettingsPage.LICENSES -> LicensesPage(showTranscription, onBack = { page = SettingsPage.MAIN })
     }
@@ -379,6 +387,7 @@ private fun SettingsMain(
     listState: LazyListState,
     onOpen: (SettingsPage) -> Unit,
 ) {
+    val uriHandler = LocalUriHandler.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
 
@@ -402,56 +411,24 @@ private fun SettingsMain(
             ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item { SectionHeader(stringResource(Res.string.settings_section_appearance)) }
             item {
-                SettingsGroup(
-                    { shape ->
-                        Column(
-                            Modifier
-                                .clip(shape)
-                                .fillMaxWidth(),
-                        ) {
-                            SettingsRow(
-                                icon = Icons.Rounded.Palette,
-                                title = stringResource(Res.string.settings_theme),
-                                shape = RectangleShape,
-                            )
-                            ThemeModeSelector(
-                                selected = settings.themeMode,
-                                onSelect = actions.onThemeMode,
-                                modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            )
-                        }
-                    },
-                    { shape ->
-                        SwitchRow(
-                            icon = Icons.Rounded.Wallpaper,
-                            title = stringResource(Res.string.settings_dynamic_color),
-                            summary = stringResource(
-                                when {
-                                    supportsDynamicColor -> Res.string.settings_dynamic_color_summary
-                                    else -> Res.string.settings_dynamic_color_unsupported
-                                },
-                            ),
-                            checked = settings.dynamicColor && supportsDynamicColor,
-                            enabled = supportsDynamicColor,
-                            shape = shape,
-                            onCheckedChange = actions.onDynamicColor,
-                        )
-                    },
-                    { shape ->
-                        SwitchRow(
-                            icon = Icons.Rounded.Contrast,
-                            title = stringResource(Res.string.settings_pure_black),
-                            summary = stringResource(Res.string.settings_pure_black_summary),
-                            checked = settings.pureBlack,
-                            shape = shape,
-                            onCheckedChange = actions.onPureBlack,
-                        )
-                    },
-                )
+                val appearance: @Composable (Shape) -> Unit = { shape ->
+                    SettingsRow(
+                        icon = Icons.Rounded.Palette,
+                        title = stringResource(Res.string.settings_section_appearance),
+                        summary = stringResource(
+                            when (settings.themeMode) {
+                                ThemeMode.SYSTEM -> Res.string.theme_system
+                                ThemeMode.LIGHT -> Res.string.theme_light
+                                ThemeMode.DARK -> Res.string.theme_dark
+                            },
+                        ),
+                        shape = shape,
+                        onClick = { onOpen(SettingsPage.APPEARANCE) },
+                        trailing = { Chevron() },
+                    )
+                }
+                SettingsGroup(appearance)
             }
 
             // Language and model choices live on the Transcribe and Live meeting screens.
@@ -568,11 +545,39 @@ private fun SettingsMain(
                     { shape ->
                         SettingsRow(
                             icon = Icons.Rounded.Info,
-                            title = stringResource(Res.string.settings_about),
-                            summary = stringResource(Res.string.settings_about_summary, appVersion),
+                            title = stringResource(Res.string.settings_version),
+                            summary = appVersion,
                             shape = shape,
-                            onClick = { onOpen(SettingsPage.ABOUT) },
+                        )
+                    },
+                    { shape ->
+                        SettingsRow(
+                            icon = Icons.Rounded.PrivacyTip,
+                            title = stringResource(Res.string.settings_privacy),
+                            summary = stringResource(Res.string.settings_privacy_summary),
+                            shape = shape,
+                            onClick = { onOpen(SettingsPage.PRIVACY) },
                             trailing = { Chevron() },
+                        )
+                    },
+                    { shape ->
+                        SettingsRow(
+                            icon = Icons.Rounded.Code,
+                            title = stringResource(Res.string.settings_source_code),
+                            summary = stringResource(Res.string.settings_source_code_summary),
+                            shape = shape,
+                            onClick = { uriHandler.openUri(SOURCE_URL) },
+                            trailing = { OpenLinkIcon() },
+                        )
+                    },
+                    { shape ->
+                        SettingsRow(
+                            icon = Icons.Rounded.Gavel,
+                            title = stringResource(Res.string.settings_app_license),
+                            summary = stringResource(Res.string.settings_app_license_summary),
+                            shape = shape,
+                            onClick = { uriHandler.openUri(LICENSE_URL) },
+                            trailing = { OpenLinkIcon() },
                         )
                     },
                     { shape ->
@@ -606,6 +611,63 @@ private fun SettingsMain(
                 TextButton(onClick = { showClearDialog = false }) { Text(stringResource(Res.string.action_cancel)) }
             },
         )
+    }
+}
+
+/** Theme, dynamic colour and pure black. */
+@Composable
+private fun AppearancePage(settings: UserSettings, actions: SettingsActions, onBack: () -> Unit) {
+    SettingsSubPage(stringResource(Res.string.settings_section_appearance), onBack) {
+        item {
+            SettingsGroup(
+                { shape ->
+                    Column(
+                        Modifier
+                            .clip(shape)
+                            .fillMaxWidth(),
+                    ) {
+                        SettingsRow(
+                            icon = Icons.Rounded.Palette,
+                            title = stringResource(Res.string.settings_theme),
+                            shape = RectangleShape,
+                        )
+                        ThemeModeSelector(
+                            selected = settings.themeMode,
+                            onSelect = actions.onThemeMode,
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        )
+                    }
+                },
+                { shape ->
+                    SwitchRow(
+                        icon = Icons.Rounded.Wallpaper,
+                        title = stringResource(Res.string.settings_dynamic_color),
+                        summary = stringResource(
+                            when {
+                                supportsDynamicColor -> Res.string.settings_dynamic_color_summary
+                                else -> Res.string.settings_dynamic_color_unsupported
+                            },
+                        ),
+                        checked = settings.dynamicColor && supportsDynamicColor,
+                        enabled = supportsDynamicColor,
+                        shape = shape,
+                        onCheckedChange = actions.onDynamicColor,
+                    )
+                },
+                { shape ->
+                    SwitchRow(
+                        icon = Icons.Rounded.Contrast,
+                        title = stringResource(Res.string.settings_pure_black),
+                        summary = stringResource(Res.string.settings_pure_black_summary),
+                        checked = settings.pureBlack,
+                        shape = shape,
+                        onCheckedChange = actions.onPureBlack,
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -672,49 +734,41 @@ private fun ModelsPage(modelStorage: Map<AiModel, Long>?, busy: Boolean, onDelet
     }
 }
 
-/** About Audiops: version, privacy, source code and the app's own licence. */
+/** What Audiops does and does not do with your audio, in plain words. */
 @Composable
-private fun AboutPage(appVersion: String, onBack: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
-    SettingsSubPage(stringResource(Res.string.settings_about), onBack) {
+private fun PrivacyPage(onBack: () -> Unit) {
+    val sections = listOf(
+        Res.string.privacy_device_title to Res.string.privacy_device_body,
+        Res.string.privacy_internet_title to Res.string.privacy_internet_body,
+        Res.string.privacy_voices_title to Res.string.privacy_voices_body,
+        Res.string.privacy_files_title to Res.string.privacy_files_body,
+    )
+    SettingsSubPage(stringResource(Res.string.settings_privacy), onBack) {
         item {
             SettingsGroup(
-                { shape ->
-                    SettingsRow(
-                        icon = Icons.Rounded.Info,
-                        title = stringResource(Res.string.settings_version),
-                        summary = appVersion,
-                        shape = shape,
-                    )
-                },
-                { shape ->
-                    SettingsRow(
-                        icon = Icons.Rounded.PrivacyTip,
-                        title = stringResource(Res.string.settings_privacy),
-                        summary = stringResource(Res.string.settings_privacy_summary),
-                        shape = shape,
-                    )
-                },
-                { shape ->
-                    SettingsRow(
-                        icon = Icons.Rounded.Code,
-                        title = stringResource(Res.string.settings_source_code),
-                        summary = stringResource(Res.string.settings_source_code_summary),
-                        shape = shape,
-                        onClick = { uriHandler.openUri(SOURCE_URL) },
-                        trailing = { OpenLinkIcon() },
-                    )
-                },
-                { shape ->
-                    SettingsRow(
-                        icon = Icons.Rounded.Gavel,
-                        title = stringResource(Res.string.settings_app_license),
-                        summary = stringResource(Res.string.settings_app_license_summary),
-                        shape = shape,
-                        onClick = { uriHandler.openUri(LICENSE_URL) },
-                        trailing = { OpenLinkIcon() },
-                    )
-                },
+                *sections.map { (title, body) ->
+                    @Composable { shape: Shape ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(shape)
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .padding(horizontal = 20.dp, vertical = 18.dp),
+                        ) {
+                            Text(
+                                stringResource(title),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { heading() },
+                            )
+                            Text(
+                                stringResource(body),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
+                    }
+                }.toTypedArray(),
             )
         }
     }
