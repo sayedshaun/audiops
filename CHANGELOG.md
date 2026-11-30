@@ -13,6 +13,10 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ## [Unreleased]
 
+### Added
+
+- Tablets: on wide screens the Tools tab shows the tool list on the left and the open tool on the right, with the open tool highlighted. Phones and narrower windows are unchanged.
+
 ## [0.6.2] - 2026-11-30
 
 ### Fixed

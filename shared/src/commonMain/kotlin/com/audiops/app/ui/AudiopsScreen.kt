@@ -132,6 +132,8 @@ import com.audiops.shared.resources.sounds_speech
 import com.audiops.shared.resources.tab_activity
 import com.audiops.shared.resources.tab_settings
 import com.audiops.shared.resources.tab_tools
+import com.audiops.shared.resources.two_pane_empty_body
+import com.audiops.shared.resources.two_pane_empty_title
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -152,6 +154,8 @@ fun AudiopsScreen(viewModel: AudiopsViewModel, appVersion: String) {
     val speakerTemplate = stringResource(Res.string.meeting_speaker, SPEAKER_NUMBER)
     SideEffect { viewModel.speakerName = { number -> speakerTemplate.replace(SPEAKER_NUMBER, number.toString()) } }
     val snackbar = remember { SnackbarHostState() }
+    // In the two-pane layout Shell shows the messages; the tool screens get their own, unused host.
+    val paneSnackbar = remember { SnackbarHostState() }
     // The Tools tab leaves composition while a tool (or another tab) is open, so its scroll position lives here.
     val toolsListState = rememberLazyListState()
     val toolsBarState = rememberTopAppBarState()
@@ -177,172 +181,248 @@ fun AudiopsScreen(viewModel: AudiopsViewModel, appVersion: String) {
     // Opening a tool grows it out of the Tools tab on an expressive spring; closing it settles back.
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    AnimatedContent(
-        targetState = state.tool,
-        transitionSpec = {
-            if (targetState != null) {
-                (fadeIn(effects) + scaleIn(spatial, initialScale = 0.92f)) togetherWith
-                    (fadeOut(effects) + scaleOut(spatial, targetScale = 1.04f))
-            } else {
-                (fadeIn(effects) + scaleIn(spatial, initialScale = 1.04f)) togetherWith
-                    (fadeOut(effects) + scaleOut(spatial, targetScale = 0.92f))
-            }
-        },
-        label = "tool",
-    ) { tool ->
-        val progress = if (tool != null) backProgress else 0f
-        Box(
-            Modifier.fillMaxSize().graphicsLayer {
-                val scale = 1f - progress * 0.1f
-                scaleX = scale
-                scaleY = scale
-                shape = RoundedCornerShape((progress * 32).dp)
-                clip = progress > 0f
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val twoPane = usesTwoPanes(maxWidth)
+        AnimatedContent(
+            targetState = if (twoPane) null else state.tool,
+            transitionSpec = {
+                if (targetState != null) {
+                    (fadeIn(effects) + scaleIn(spatial, initialScale = 0.92f)) togetherWith
+                        (fadeOut(effects) + scaleOut(spatial, targetScale = 1.04f))
+                } else {
+                    (fadeIn(effects) + scaleIn(spatial, initialScale = 1.04f)) togetherWith
+                        (fadeOut(effects) + scaleOut(spatial, targetScale = 0.92f))
+                }
             },
-        ) {
-            if (tool == Tool.MEETING) {
-                MeetingScreen(
-                    state = meeting,
-                    language = state.language,
-                    model = effectiveTranscriptionModel(state.language, settings?.transcriptionModel ?: TranscriptionModel.AUTO),
-                    latestJob = state.latestJob(tool),
-                    snackbar = snackbar,
-                    actions = MeetingActions(
-                        onBack = { viewModel.back() },
-                        onStart = viewModel::startMeeting,
-                        onStop = viewModel::stopMeeting,
-                        onDiscard = viewModel::discardMeeting,
-                        onDismissError = viewModel::acknowledgeMeeting,
-                        onMicrophoneDenied = { viewModel.recordFailed(null) },
-                        onLanguage = viewModel::setLanguage,
-                        onTranscriptionModel = viewModel::setTranscriptionModel,
-                        jobCard = JobCardActions(
-                            viewModel::cancel,
-                            viewModel::saveOutput,
-                            viewModel.saveFormats,
-                            viewModel::saveAudio,
-                            viewModel::saveSubtitles,
-                            viewModel::notifyCopied,
-                            viewModel::readText,
-                            viewModel::speakers,
-                            viewModel::nameSpeakers,
-                        ),
-                    ),
-                )
-            } else if (tool == Tool.SPEAK) {
-                SpeakScreen(
-                    latestJob = state.latestJob(tool),
-                    snackbar = snackbar,
-                    actions = ToolActions(
-                        onBack = { viewModel.back() },
-                        onChoose = viewModel::chooseInput,
-                        onLanguage = viewModel::setLanguage,
-                        onTranscriptionModel = viewModel::setTranscriptionModel,
-                        onStart = { spec -> viewModel.start(tool, spec) },
-                        onCancel = viewModel::cancel,
-                        onSave = viewModel::saveOutput,
-                        saveFormats = viewModel.saveFormats,
-                        onSaveAudio = viewModel::saveAudio,
-                        onSaveSubtitles = viewModel::saveSubtitles,
-                        onCopied = viewModel::notifyCopied,
-                        readText = viewModel::readText,
-                        speakers = viewModel::speakers,
-                        onNameSpeakers = viewModel::nameSpeakers,
-                    ),
-                )
-            } else if (tool != null) {
-                ToolScreen(
-                    state = ToolScreenState(
-                        tool = tool,
-                        input = state.input,
-                        waveform = state.waveform,
-                        waveformLoading = state.waveformLoading,
-                        inputProblem = state.inputProblem,
-                        language = state.language,
-                        transcriptionModel = settings?.transcriptionModel ?: TranscriptionModel.AUTO,
-                        latestJob = state.latestJob(tool),
-                    ),
-                    snackbar = snackbar,
-                    actions = ToolActions(
-                        onBack = { viewModel.back() },
-                        onChoose = viewModel::chooseInput,
-                        onLanguage = viewModel::setLanguage,
-                        onTranscriptionModel = viewModel::setTranscriptionModel,
-                        onStart = { spec -> viewModel.start(tool, spec) },
-                        onCancel = viewModel::cancel,
-                        onSave = viewModel::saveOutput,
-                        saveFormats = viewModel.saveFormats,
-                        onSaveAudio = viewModel::saveAudio,
-                        onSaveSubtitles = viewModel::saveSubtitles,
-                        onCopied = viewModel::notifyCopied,
-                        readText = viewModel::readText,
-                        speakers = viewModel::speakers,
-                        onNameSpeakers = viewModel::nameSpeakers,
-                    ),
-                )
-            } else {
-                Shell(
-                    tab = state.tab,
-                    activeJobs = state.activeJobs.size,
-                    snackbar = snackbar,
-                    onTab = viewModel::selectTab,
-                ) { tab ->
-                    when (tab) {
-                        Tab.TOOLS -> ToolsTab(
-                            listState = toolsListState,
-                            barState = toolsBarState,
-                            state = state,
-                            meeting = meeting,
-                            onShowMeeting = { viewModel.open(Tool.MEETING) },
-                            unsupported = viewModel.unsupportedTools,
-                            onOpen = viewModel::open,
-                            onShowActivity = { viewModel.selectTab(Tab.ACTIVITY) },
-                            onChoose = viewModel::chooseInput,
-                            onRecordFailed = viewModel::recordFailed,
-                        )
+            label = "tool",
+        ) { tool ->
+            val progress = if (tool != null) backProgress else 0f
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val scale = 1f - progress * 0.1f
+                    scaleX = scale
+                    scaleY = scale
+                    shape = RoundedCornerShape((progress * 32).dp)
+                    clip = progress > 0f
+                },
+            ) {
+                if (tool != null) {
+                    ToolPane(tool, state, meeting, settings, viewModel, snackbar)
+                } else {
+                    Shell(
+                        tab = state.tab,
+                        activeJobs = state.activeJobs.size,
+                        snackbar = snackbar,
+                        onTab = viewModel::selectTab,
+                    ) { tab ->
+                        when (tab) {
+                            Tab.TOOLS -> {
+                                val toolsTab: @Composable () -> Unit = {
+                                    ToolsTab(
+                                        listState = toolsListState,
+                                        barState = toolsBarState,
+                                        state = state,
+                                        meeting = meeting,
+                                        selectedTool = if (twoPane) state.tool else null,
+                                        onShowMeeting = { viewModel.open(Tool.MEETING) },
+                                        unsupported = viewModel.unsupportedTools,
+                                        onOpen = viewModel::open,
+                                        onShowActivity = { viewModel.selectTab(Tab.ACTIVITY) },
+                                        onChoose = viewModel::chooseInput,
+                                        onRecordFailed = viewModel::recordFailed,
+                                    )
+                                }
+                                if (twoPane) {
+                                    Row(Modifier.fillMaxSize()) {
+                                        Box(Modifier.width(ToolListWidth).fillMaxHeight()) { toolsTab() }
+                                        Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
+                                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                                            AnimatedContent(
+                                                targetState = state.tool,
+                                                transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
+                                                label = "detail",
+                                            ) { open ->
+                                                if (open != null) {
+                                                    ToolPane(open, state, meeting, settings, viewModel, paneSnackbar)
+                                                } else {
+                                                    EmptyToolPane()
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    toolsTab()
+                                }
+                            }
 
-                        Tab.ACTIVITY -> ActivityTab(
-                            jobs = state.jobs,
-                            actions = ActivityActions(
-                                onCancel = viewModel::cancel,
-                                onDelete = viewModel::delete,
-                                onClear = viewModel::clearHistory,
-                                onReopen = viewModel::reopen,
-                                onSave = viewModel::saveOutput,
-                                saveFormats = viewModel.saveFormats,
-                                onSaveAudio = viewModel::saveAudio,
-                                onSaveSubtitles = viewModel::saveSubtitles,
-                                onCopied = viewModel::notifyCopied,
-                                readText = viewModel::readText,
-                                speakers = viewModel::speakers,
-                                onNameSpeakers = viewModel::nameSpeakers,
-                            ),
-                        )
+                            Tab.ACTIVITY -> ActivityTab(
+                                jobs = state.jobs,
+                                actions = ActivityActions(
+                                    onCancel = viewModel::cancel,
+                                    onDelete = viewModel::delete,
+                                    onClear = viewModel::clearHistory,
+                                    onReopen = viewModel::reopen,
+                                    onSave = viewModel::saveOutput,
+                                    saveFormats = viewModel.saveFormats,
+                                    onSaveAudio = viewModel::saveAudio,
+                                    onSaveSubtitles = viewModel::saveSubtitles,
+                                    onCopied = viewModel::notifyCopied,
+                                    readText = viewModel::readText,
+                                    speakers = viewModel::speakers,
+                                    onNameSpeakers = viewModel::nameSpeakers,
+                                ),
+                            )
 
-                        Tab.SETTINGS -> SettingsScreen(
-                            settings = settings ?: UserSettings(),
-                            appVersion = appVersion,
-                            modelStorage = modelStorage,
-                            outputStorage = outputStorage,
-                            busy = state.activeJobs.isNotEmpty(),
-                            showTranscription = Tool.TRANSCRIBE !in viewModel.unsupportedTools,
-                            voices = state.rememberedVoices,
-                            actions = SettingsActions(
-                                onThemeMode = viewModel::setThemeMode,
-                                onDynamicColor = viewModel::setDynamicColor,
-                                onPureBlack = viewModel::setPureBlack,
-                                onKeepScreenOn = viewModel::setKeepScreenOn,
-                                onDefaultLanguage = viewModel::setDefaultLanguage,
-                                onTranscriptionModel = viewModel::setTranscriptionModel,
-                                onDeleteModel = viewModel::deleteModel,
-                                onForgetVoice = viewModel::forgetVoice,
-                                onClearHistory = viewModel::clearHistory,
-                            ),
-                        )
+                            Tab.SETTINGS -> SettingsScreen(
+                                settings = settings ?: UserSettings(),
+                                appVersion = appVersion,
+                                modelStorage = modelStorage,
+                                outputStorage = outputStorage,
+                                busy = state.activeJobs.isNotEmpty(),
+                                showTranscription = Tool.TRANSCRIBE !in viewModel.unsupportedTools,
+                                voices = state.rememberedVoices,
+                                actions = SettingsActions(
+                                    onThemeMode = viewModel::setThemeMode,
+                                    onDynamicColor = viewModel::setDynamicColor,
+                                    onPureBlack = viewModel::setPureBlack,
+                                    onKeepScreenOn = viewModel::setKeepScreenOn,
+                                    onDefaultLanguage = viewModel::setDefaultLanguage,
+                                    onTranscriptionModel = viewModel::setTranscriptionModel,
+                                    onDeleteModel = viewModel::deleteModel,
+                                    onForgetVoice = viewModel::forgetVoice,
+                                    onClearHistory = viewModel::clearHistory,
+                                ),
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** The screen of an open tool (Live meeting, Text to speech or an audio tool): full screen on phones, the detail pane on tablets. */
+@Composable
+private fun ToolPane(
+    tool: Tool,
+    state: AudiopsState,
+    meeting: MeetingState,
+    settings: UserSettings?,
+    viewModel: AudiopsViewModel,
+    snackbar: SnackbarHostState,
+) {
+    if (tool == Tool.MEETING) {
+        MeetingScreen(
+            state = meeting,
+            language = state.language,
+            model = effectiveTranscriptionModel(state.language, settings?.transcriptionModel ?: TranscriptionModel.AUTO),
+            latestJob = state.latestJob(tool),
+            snackbar = snackbar,
+            actions = MeetingActions(
+                onBack = { viewModel.back() },
+                onStart = viewModel::startMeeting,
+                onStop = viewModel::stopMeeting,
+                onDiscard = viewModel::discardMeeting,
+                onDismissError = viewModel::acknowledgeMeeting,
+                onMicrophoneDenied = { viewModel.recordFailed(null) },
+                onLanguage = viewModel::setLanguage,
+                onTranscriptionModel = viewModel::setTranscriptionModel,
+                jobCard = JobCardActions(
+                    viewModel::cancel,
+                    viewModel::saveOutput,
+                    viewModel.saveFormats,
+                    viewModel::saveAudio,
+                    viewModel::saveSubtitles,
+                    viewModel::notifyCopied,
+                    viewModel::readText,
+                    viewModel::speakers,
+                    viewModel::nameSpeakers,
+                ),
+            ),
+        )
+    } else if (tool == Tool.SPEAK) {
+        SpeakScreen(
+            latestJob = state.latestJob(tool),
+            snackbar = snackbar,
+            actions = ToolActions(
+                onBack = { viewModel.back() },
+                onChoose = viewModel::chooseInput,
+                onLanguage = viewModel::setLanguage,
+                onTranscriptionModel = viewModel::setTranscriptionModel,
+                onStart = { spec -> viewModel.start(tool, spec) },
+                onCancel = viewModel::cancel,
+                onSave = viewModel::saveOutput,
+                saveFormats = viewModel.saveFormats,
+                onSaveAudio = viewModel::saveAudio,
+                onSaveSubtitles = viewModel::saveSubtitles,
+                onCopied = viewModel::notifyCopied,
+                readText = viewModel::readText,
+                speakers = viewModel::speakers,
+                onNameSpeakers = viewModel::nameSpeakers,
+            ),
+        )
+    } else {
+        ToolScreen(
+            state = ToolScreenState(
+                tool = tool,
+                input = state.input,
+                waveform = state.waveform,
+                waveformLoading = state.waveformLoading,
+                inputProblem = state.inputProblem,
+                language = state.language,
+                transcriptionModel = settings?.transcriptionModel ?: TranscriptionModel.AUTO,
+                latestJob = state.latestJob(tool),
+            ),
+            snackbar = snackbar,
+            actions = ToolActions(
+                onBack = { viewModel.back() },
+                onChoose = viewModel::chooseInput,
+                onLanguage = viewModel::setLanguage,
+                onTranscriptionModel = viewModel::setTranscriptionModel,
+                onStart = { spec -> viewModel.start(tool, spec) },
+                onCancel = viewModel::cancel,
+                onSave = viewModel::saveOutput,
+                saveFormats = viewModel.saveFormats,
+                onSaveAudio = viewModel::saveAudio,
+                onSaveSubtitles = viewModel::saveSubtitles,
+                onCopied = viewModel::notifyCopied,
+                readText = viewModel::readText,
+                speakers = viewModel::speakers,
+                onNameSpeakers = viewModel::nameSpeakers,
+            ),
+        )
+    }
+}
+
+/** The detail pane while no tool is open. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EmptyToolPane() {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ShapedIcon(
+            icon = Icons.Rounded.Dashboard,
+            shape = MaterialShapes.SoftBurst.toShape(),
+            container = colors.secondaryContainer,
+            content = colors.onSecondaryContainer,
+            size = 72.dp,
+        )
+        Spacer(Modifier.height(20.dp))
+        Text(
+            stringResource(Res.string.two_pane_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(Res.string.two_pane_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurfaceVariant,
+        )
     }
 }
 
@@ -426,6 +506,7 @@ private fun ToolsTab(
     barState: TopAppBarState,
     state: AudiopsState,
     meeting: MeetingState,
+    selectedTool: Tool?,
     onShowMeeting: () -> Unit,
     unsupported: Set<Tool>,
     onOpen: (Tool) -> Unit,
@@ -511,7 +592,7 @@ private fun ToolsTab(
                 val recent = state.recentTools(limit = columns)
                 if (recent.isNotEmpty()) {
                     item(key = "title-recent") { SectionLabel(stringResource(Res.string.home_recent)) }
-                    item(key = "recent") { ToolRow(recent, columns, unsupported, onOpen) }
+                    item(key = "recent") { ToolRow(recent, columns, unsupported, onOpen, selected = selectedTool) }
                 }
                 ToolCategory.entries.forEach { category ->
                     item(key = "title-${category.name}") { SectionLabel(stringResource(category.title)) }
@@ -519,7 +600,7 @@ private fun ToolsTab(
                     val perRow = if (featured) featuredColumns else columns
                     Tool.entries.filter { it.category == category }.chunked(perRow).forEach { row ->
                         item(key = row.joinToString { it.name }) {
-                            ToolRow(row, perRow, unsupported, onOpen, featured = featured)
+                            ToolRow(row, perRow, unsupported, onOpen, featured = featured, selected = selectedTool)
                         }
                     }
                 }
@@ -621,6 +702,9 @@ private val WordmarkDark = listOf(Color(0xFFB4ABFF), Color(0xFFCBA8FF), Color(0x
 private val FeaturedTileHeight = 148.dp
 private val TileGap = 10.dp
 
+/** Width of the tool grid beside the open tool on tablets. */
+private val ToolListWidth = 400.dp
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SectionLabel(text: String) {
@@ -634,7 +718,14 @@ private fun SectionLabel(text: String) {
 
 /** One row of tiles. Tiles share the width, and an incomplete row keeps every tile the same width. */
 @Composable
-private fun ToolRow(tools: List<Tool>, columns: Int, unsupported: Set<Tool>, onOpen: (Tool) -> Unit, featured: Boolean = false) {
+private fun ToolRow(
+    tools: List<Tool>,
+    columns: Int,
+    unsupported: Set<Tool>,
+    onOpen: (Tool) -> Unit,
+    featured: Boolean = false,
+    selected: Tool? = null,
+) {
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(TileGap)) {
         tools.forEach { tool ->
             val modifier = Modifier.weight(1f).fillMaxHeight()
@@ -645,9 +736,17 @@ private fun ToolRow(tools: List<Tool>, columns: Int, unsupported: Set<Tool>, onO
                     onClick = { onOpen(tool) },
                     modifier = modifier,
                     wide = tools.size < columns,
+                    selected = tool == selected,
                 )
             } else {
-                ToolTile(tool, available = tool !in unsupported, onClick = { onOpen(tool) }, modifier = modifier)
+                ToolTile(
+                    tool,
+                    available = tool !in unsupported,
+                    onClick = { onOpen(tool) },
+                    modifier = modifier,
+                    selected =
+                    tool == selected,
+                )
             }
         }
         // A featured tile left alone in its row spans the row; compact tiles keep their width.
@@ -672,7 +771,14 @@ private fun Modifier.pressScale(interaction: MutableInteractionSource): Modifier
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FeaturedToolTile(tool: Tool, available: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, wide: Boolean = false) {
+private fun FeaturedToolTile(
+    tool: Tool,
+    available: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    wide: Boolean = false,
+    selected: Boolean = false,
+) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = if (available) tool.category.colors(colors) else colors.surfaceContainerHighest to colors.onSurfaceVariant
     val interaction = remember { MutableInteractionSource() }
@@ -683,7 +789,7 @@ private fun FeaturedToolTile(tool: Tool, available: Boolean, onClick: () -> Unit
         modifier = modifier.heightIn(min = if (wide) TileHeight else FeaturedTileHeight).pressScale(interaction),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = colors.surfaceContainerHigh,
+            containerColor = if (selected) colors.secondaryContainer else colors.surfaceContainerHigh,
             disabledContainerColor = colors.surfaceContainerLowest,
             disabledContentColor = colors.onSurfaceVariant,
         ),
@@ -727,7 +833,7 @@ private fun FeaturedToolTile(tool: Tool, available: Boolean, onClick: () -> Unit
 /** A compact tile: the tool's shape and its name. The tool screen repeats the name with its description. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ToolTile(tool: Tool, available: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ToolTile(tool: Tool, available: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = if (available) tool.category.colors(colors) else colors.surfaceContainerHighest to colors.onSurfaceVariant
     val interaction = remember { MutableInteractionSource() }
@@ -739,7 +845,7 @@ private fun ToolTile(tool: Tool, available: Boolean, onClick: () -> Unit, modifi
         shape = MaterialTheme.shapes.large,
         // Unavailable tools recede (lower-emphasis container) instead of turning lighter.
         colors = CardDefaults.cardColors(
-            containerColor = colors.surfaceContainer,
+            containerColor = if (selected) colors.secondaryContainer else colors.surfaceContainer,
             disabledContainerColor = colors.surfaceContainerLowest,
             disabledContentColor = colors.onSurfaceVariant,
         ),
