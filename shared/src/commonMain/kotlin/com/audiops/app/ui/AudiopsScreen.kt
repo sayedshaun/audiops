@@ -457,6 +457,12 @@ private fun ToolsTab(
         // (tablets) have no empty cells at the end of a row.
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val columns = ((maxWidth - 32.dp + TileGap) / (TileMinWidth + TileGap)).toInt().coerceAtLeast(1)
+            // The AI tiles carry a two-line description, so they need more width than the compact tiles: on a
+            // foldable or tablet they take fewer, wider columns (at most three) instead of cutting the text off.
+            val featuredColumns = ((maxWidth - 32.dp + TileGap) / (FeaturedTileMinWidth + TileGap)).toInt().coerceIn(
+                1,
+                minOf(columns, FeaturedMaxColumns),
+            )
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -509,9 +515,11 @@ private fun ToolsTab(
                 }
                 ToolCategory.entries.forEach { category ->
                     item(key = "title-${category.name}") { SectionLabel(stringResource(category.title)) }
-                    Tool.entries.filter { it.category == category }.chunked(columns).forEach { row ->
+                    val featured = category == ToolCategory.AI
+                    val perRow = if (featured) featuredColumns else columns
+                    Tool.entries.filter { it.category == category }.chunked(perRow).forEach { row ->
                         item(key = row.joinToString { it.name }) {
-                            ToolRow(row, columns, unsupported, onOpen, featured = category == ToolCategory.AI)
+                            ToolRow(row, perRow, unsupported, onOpen, featured = featured)
                         }
                     }
                 }
@@ -603,6 +611,8 @@ private fun SoundSuggestion(sounds: SoundProfile, unsupported: Set<Tool>, onOpen
 }
 
 private val TileMinWidth = 160.dp
+private val FeaturedTileMinWidth = 180.dp
+private const val FeaturedMaxColumns = 3
 private val TileHeight = 76.dp
 
 /** Brand gradient for the wordmark on light and dark backgrounds. */

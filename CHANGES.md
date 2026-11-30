@@ -781,3 +781,8 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 - Settings: `SettingsPage` now has `APPEARANCE` (Theme, Dynamic color, Pure black) and `PRIVACY` (four text cards, strings `privacy_*`); `ABOUT` was removed and its rows (Version, Privacy, Source code, License) sit in the main About group beside Open-source licenses. Summaries of every row (model purposes, licences, storage, notifications) were shortened to one line, and the model titles `model_meeting` and `model_sounds` to "Voice detection" and "Sound tagger". Licence rows now show the licence and author only (the MUSDB18-HQ and Supertonic restriction notes remain in Third-party notices).
 - Tools tab: the footer note (`home_footer`) was removed.
 - Website: `privacy.html` (privacy policy: what stays on the phone, internet use, permissions, what is kept, what is not done, control, contact), linked from the Privacy section and the footer of `index.html`; `.prose` styles in `styles.css`. Rendered with headless Chrome at desktop and phone width.
+
+## 2026-11-30: large screens, AI tiles (`feature/adaptive-large-screens`)
+
+### Fixed
+- Tools tab: the AI (featured) tiles use their own minimum width (`FeaturedTileMinWidth` 180 dp) and at most `FeaturedMaxColumns` = 3 columns, so descriptions are not ellipsized on a Pixel Fold (840 dp, was four 174 dp tiles) or a Pixel Tablet (1280 dp, was five compact tiles). Phones are unchanged (two columns). Checked on the `audiops_fold` (unfolded, 2208x1840) and `audiops_tablet` AVDs and the phone AVD. Not checked: the folded cover display and half-open postures.
