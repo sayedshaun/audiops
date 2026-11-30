@@ -786,3 +786,8 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 
 ### Fixed
 - Tools tab: the AI (featured) tiles use their own minimum width (`FeaturedTileMinWidth` 180 dp) and at most `FeaturedMaxColumns` = 3 columns, so descriptions are not ellipsized on a Pixel Fold (840 dp, was four 174 dp tiles) or a Pixel Tablet (1280 dp, was five compact tiles). Phones are unchanged (two columns). Checked on the `audiops_fold` (unfolded, 2208x1840) and `audiops_tablet` AVDs and the phone AVD. Not checked: the folded cover display and half-open postures.
+
+## 2026-11-30: website install guide, licences and security (`docs/website-install-licenses`)
+
+### Changed
+- Website: an Install section (which APK to pick, allowing installs, `SHA256SUMS.txt`, models download on first use) with an Install link in the nav; Licenses, Security and Third-party notices links in the Open source section; the Privacy section now says models come from Hugging Face (as the privacy policy, README and SECURITY.md do). Rendered with headless Chrome at desktop width.
