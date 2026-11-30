@@ -13,6 +13,8 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
 ### Added
 
 - Tablets: on wide screens the Tools tab shows the tool list on the left and the open tool on the right, with the open tool highlighted. Phones and narrower windows are unchanged.
