@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · Audiops</title>
+  <meta name="description" content="Audiops processes audio on your phone and never uploads it. What the app stores, which permissions it asks for and how to delete everything.">
+  <meta name="theme-color" content="#5B47C8">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="./" aria-label="Audiops home">
+      <img src="images/logo.svg" alt="" width="32" height="32">
+      <span>Audiops</span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="./">Home</a>
+      <a href="./#privacy">Privacy</a>
+      <a href="./#build">Build</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <article class="narrow prose">
+      <p class="eyebrow">Privacy policy</p>
+      <h1>Your recordings stay with you.</h1>
+      <p class="prose__meta">Last updated 30 November 2026 · applies to the Audiops app for Android</p>
+
+      <p class="lede">Audiops is an on-device audio toolkit. It has no server, no accounts and no analytics. Your audio is processed on your phone and is never uploaded.</p>
+
+      <h2>What stays on your phone</h2>
+      <p>Recording, enhancing, separating, transcribing, live meeting transcription, text to speech, and every editing and analysis tool run on the device. The files you choose, the recordings you make, the transcripts and the results never leave it.</p>
+
+      <h2>What uses the internet</h2>
+      <p>Audiops goes online for one purpose: downloading an AI model the first time a tool needs it. Models come from Hugging Face over HTTPS and are checked against a fixed SHA-256 digest before use. Nothing about your audio, your files or how you use the app is sent. Like any web server, Hugging Face sees the request for the file and your network address; Audiops adds no identifier to it. After a model has downloaded, its tool works fully offline.</p>
+
+      <h2>Permissions</h2>
+      <ul>
+        <li><strong>Microphone</strong>: to record audio and to transcribe a live meeting. Asked the first time you tap Record. Recording stops when the app is closed, except during a live meeting, which shows a notification with a Stop button.</li>
+        <li><strong>Notifications</strong>: to show progress while a job runs and to tell you when it has finished. Optional.</li>
+        <li><strong>Foreground service and wake lock</strong>: to keep a long job or a live meeting running while the screen is off.</li>
+        <li><strong>Internet</strong>: only to download AI models, as described above.</li>
+      </ul>
+      <p>Audiops reads only the audio files you pick or share to it. A shared file is copied into the app's private cache so a job can run later.</p>
+
+      <h2>What Audiops keeps on the device</h2>
+      <ul>
+        <li><strong>Models</strong>, in app-private storage that is excluded from backups.</li>
+        <li><strong>Processed files and transcripts</strong>, listed in the Activity tab until you delete them or use Clear under Settings → Storage.</li>
+        <li><strong>Recordings you make</strong>, kept for a week and then removed. Shared files are copied to the cache, which Android can clear at any time.</li>
+        <li><strong>Voice prints</strong> of speakers you name, so the app can recognise the same voice next time. Forget any of them under Settings → Remembered voices.</li>
+        <li><strong>Your settings</strong>, such as the theme and language.</li>
+      </ul>
+
+      <h2>What Audiops does not do</h2>
+      <p>This version has no accounts, no analytics, no crash reporting, no advertising and no tracking code, and it shares nothing with third parties. If that ever changes, this page and the app's Privacy page will say so before the release.</p>
+
+      <h2>Your control</h2>
+      <p>Delete any model, processed file or remembered voice from Settings at any time. Uninstalling Audiops removes everything it stored on the device.</p>
+
+      <h2>Open source</h2>
+      <p>Audiops is open source, so you can check these statements in the <a href="https://github.com/sayedshaun/audiops">code</a>.</p>
+
+      <h2>Changes and contact</h2>
+      <p>Changes to this policy are listed in the <a href="https://github.com/sayedshaun/audiops/blob/main/CHANGELOG.md">changelog</a>. Questions about privacy can go to the <a href="https://github.com/sayedshaun/audiops/issues">issue tracker</a>. To report a security problem privately, use <a href="https://github.com/sayedshaun/audiops/security/advisories/new">GitHub security advisories</a>.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="brand">
+      <img src="images/logo.svg" alt="" width="28" height="28">
+      <span>Audiops</span>
+    </div>
+    <p>Source Apache 2.0, binaries GPL-3.0. Copyright 2026 Sayed Shaun. <a href="https://github.com/sayedshaun/audiops/blob/main/LICENSE">License</a> · <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

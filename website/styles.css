@@ -368,3 +368,15 @@ td a { color: var(--link); }
   :root:not([data-theme="light"]) .section--tint,
   :root:not([data-theme="light"]) .footer { background: var(--surface); }
 }
+
+/* Long-form pages (privacy policy) */
+.prose h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 8px 0 12px; }
+.prose h2 { font-size: 1.35rem; margin: 40px 0 8px; }
+.prose p, .prose li { color: var(--text-muted); }
+.prose p { margin: 12px 0 0; }
+.prose ul { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.prose strong { color: var(--text); }
+.prose a { color: var(--link); }
+.prose__meta { font-size: 0.95rem; }
+.more { margin: 28px 0 0; text-align: center; }
+.more a { color: var(--link); font-weight: 600; }

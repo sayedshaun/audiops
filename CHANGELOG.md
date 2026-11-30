@@ -13,6 +13,16 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ## [Unreleased]
 
+### Fixed
+
+- The Tools tab keeps its scroll position when you open a tool and come back.
+
+### Changed
+
+- Settings: Appearance is one row that opens a page with Theme, Dynamic color and Pure black; the About rows (Version, Privacy, Source code, License) are listed directly; every row is one title and one summary line.
+- Settings: Privacy opens a page that explains what stays on the phone, what uses the internet, what is kept and how to delete it.
+- The Tools tab no longer shows the footer note about model downloads.
+
 ## [0.6.1] - 2026-11-28
 
 ### Changed
