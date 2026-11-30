@@ -791,3 +791,8 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 
 ### Changed
 - Website: an Install section (which APK to pick, allowing installs, `SHA256SUMS.txt`, models download on first use) with an Install link in the nav; Licenses, Security and Third-party notices links in the Open source section; the Privacy section now says models come from Hugging Face (as the privacy policy, README and SECURITY.md do). Rendered with headless Chrome at desktop width.
+
+## 2026-11-30: prepare 0.6.2 (`release/0.6.2`)
+
+### Changed
+- CHANGELOG: **Unreleased** renamed to 0.6.2 (2026-11-30) with a fresh empty Unreleased section. Contents: the Tools tab keeps its scroll position, AI tiles readable on foldables and tablets, Settings polish (Appearance page, flat About rows, one-line rows), the Privacy page and the website's privacy policy, install guide and licence links. The R8 release build, signed with the debug key, installed and launched on the emulator and synthesized speech with no runtime errors; transcription and export were not run on it.

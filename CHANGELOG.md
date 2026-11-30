@@ -13,6 +13,8 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-11-30
+
 ### Fixed
 
 - On foldables and tablets the AI tool tiles on the Tools tab no longer cut their descriptions off: they take at most three wider columns.
@@ -23,6 +25,7 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 - Settings: Appearance is one row that opens a page with Theme, Dynamic color and Pure black; the About rows (Version, Privacy, Source code, License) are listed directly; every row is one title and one summary line.
 - Settings: Privacy opens a page that explains what stays on the phone, what uses the internet, what is kept and how to delete it.
 - The Tools tab no longer shows the footer note about model downloads.
+- The website has a privacy policy page, an install guide and links to the licenses and the security policy.
 
 ## [0.6.1] - 2026-11-28
 
