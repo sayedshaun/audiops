@@ -808,3 +808,13 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 
 ### Changed
 - CHANGELOG: **Unreleased** renamed to 0.7.0 (2026-11-30) with a fresh empty Unreleased section. Contents: the two-pane Tools tab on tablets (list and detail from 900 dp). This is a minor release because it adds a layout, not only fixes. CI on `main` (`bea86db`) passed; the signing secrets are on the repository, so the Release workflow signs the APKs and the `.aab`.
+
+## 2026-12-09: playback in the notification shade (`feature/playback-notification`)
+
+### Added
+- `PlaybackService` (app): Media3 `MediaSessionService` owning an ExoPlayer (media audio attributes with audio focus, pause on becoming noisy), session activity opening the app, the app's notification icon, and `onTaskRemoved` stopping unless audio is playing. Manifest: the service (exported, `mediaPlayback`, the Media3 intent filter) and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Dependencies: `androidx.media3:media3-exoplayer` and `media3-session` 1.11.1 (AndroidX, Apache 2.0, already covered by the AndroidX line in the notices).
+
+### Changed
+- `Player.android.kt`: the `MediaPlayer` is replaced by a `MediaController` connected to the service; commands before the connection are queued; state is copied from the session and the position polled every 100 ms while playing; at the end the item rewinds and pauses (as before). Disposing the composition only releases the controller, so playing audio continues and the app picks up its state when reopened (also across rotation, which used to stop playback).
+- `AudioPlayer.toggle(id, title, subtitle)` and `PlayerBar(id, title, subtitle)`: the chosen recording uses its name; results use the input name and the tool; stems use the input name and the stem.
+- Checked on the phone emulator (Android 17), light and dark: playing shows the media controls in the shade with the file name; Pause in the shade with the app in the background pauses it, and the reopened app shows the paused position; Play in the app updates the shade; the end rewinds and pauses. Not checked: a physical phone, the lock screen, Bluetooth buttons.

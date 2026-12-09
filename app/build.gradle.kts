@@ -99,6 +99,9 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
+    // Playback with a media notification and lock screen controls (PlaybackService).
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-session:1.11.1")
     // Material 3 comes from :shared (CMP material3 1.12.0-alpha03 -> Jetpack 1.5.0-alpha22). Do not pin
     // a different Jetpack Material 3 here: shared code is compiled against that exact API, and the
     // Expressive APIs still change between pre-releases (a mismatch fails at runtime).

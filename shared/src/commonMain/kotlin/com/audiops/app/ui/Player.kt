@@ -17,8 +17,11 @@ data class PlayerState(
 interface AudioPlayer {
     val state: StateFlow<PlayerState>
 
-    /** Plays [id], or pauses/resumes it if it is already loaded. */
-    fun toggle(id: String)
+    /**
+     * Plays [id], or pauses/resumes it if it is already loaded. [title] and [subtitle] name it in the
+     * system's media controls (notification shade, lock screen).
+     */
+    fun toggle(id: String, title: String, subtitle: String = "")
 
     /** Seeks the loaded item to [fraction] of its length. */
     fun seek(fraction: Float)
@@ -26,7 +29,7 @@ interface AudioPlayer {
     fun stop()
 }
 
-/** Creates the platform player; released when it leaves the composition. */
+/** Creates the platform player; its connection is released when it leaves the composition (playback may go on). */
 @Composable
 expect fun rememberAudioPlayer(): AudioPlayer
 

@@ -499,7 +499,7 @@ internal fun InputCard(
                 }
                 if (waveform != null) {
                     Spacer(Modifier.height(8.dp))
-                    PlayerBar(input.id)
+                    PlayerBar(input.id, title = input.name)
                 }
             }
             if (onChoose == null || recorder == null) {
@@ -972,7 +972,7 @@ private fun AudioResultCard(job: Job, actions: JobCardActions) {
         title = stringResource(Res.string.result_ready_title),
         body = job.spec.summary() ?: stringResource(Res.string.result_ready_body),
     ) {
-        PlayerBar(path)
+        PlayerBar(path, title = job.inputName, subtitle = stringResource(job.tool.title))
         Spacer(Modifier.height(12.dp))
         // The format is asked only now, when saving: a menu under the button lists what this device can write.
         SaveButton(actions.saveFormats) { format ->
@@ -1002,7 +1002,7 @@ private fun StemsCard(job: Job, actions: JobCardActions) {
                 Spacer(Modifier.height(if (index == 0) 4.dp else 16.dp))
                 Text(stringResource(stem.label), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
-                PlayerBar(stems[index])
+                PlayerBar(stems[index], title = job.inputName, subtitle = stringResource(stem.label))
                 Spacer(Modifier.height(8.dp))
                 // The format is asked only when saving this stem.
                 SaveButton(actions.saveFormats) { format ->
@@ -1031,7 +1031,7 @@ private fun MeetingResultCard(job: Job, actions: JobCardActions, floatingActions
         val saveM4a = rememberFileSaver(SaveFormat.M4A.mimeType) { actions.onSaveAudio(recording, SaveFormat.M4A, it) }
         val saveOpus = rememberFileSaver(SaveFormat.OPUS.mimeType) { actions.onSaveAudio(recording, SaveFormat.OPUS, it) }
         ResultCard(title = stringResource(Res.string.meeting_recording_title), body = job.spec.summary().orEmpty()) {
-            PlayerBar(audio)
+            PlayerBar(audio, title = job.inputName, subtitle = stringResource(job.tool.title))
             Spacer(Modifier.height(12.dp))
             SaveButton(actions.saveFormats) { format ->
                 val name = derivedFileName(job.inputName, "recording", format.extension)

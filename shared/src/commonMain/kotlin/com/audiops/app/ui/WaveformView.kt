@@ -70,16 +70,16 @@ fun WaveformView(
     }
 }
 
-/** Play/pause, a seek bar and the time, for one item of the app-wide player. */
+/** Play/pause, a seek bar and the time, for one item of the app-wide player. [title] and [subtitle] name it in media controls. */
 @Composable
-fun PlayerBar(id: String, modifier: Modifier = Modifier) {
+fun PlayerBar(id: String, title: String, modifier: Modifier = Modifier, subtitle: String = "") {
     val player = LocalAudioPlayer.current
     val state by player.state.collectAsState()
     val active = state.id == id
     val playing = active && state.playing
     val fraction = if (active && state.durationMs > 0) state.positionMs.toFloat() / state.durationMs else 0f
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledIconButton(onClick = { player.toggle(id) }, modifier = Modifier.size(48.dp)) {
+        FilledIconButton(onClick = { player.toggle(id, title, subtitle) }, modifier = Modifier.size(48.dp)) {
             Icon(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = stringResource(if (playing) Res.string.action_pause else Res.string.action_play),
