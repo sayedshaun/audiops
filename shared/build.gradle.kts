@@ -46,6 +46,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("androidx.activity:activity-compose:1.13.0")
+            // Playback runs in a media session (app/PlaybackService) so it shows in the notification shade.
+            implementation("androidx.media3:media3-session:1.11.1")
         }
         androidHostTest.dependencies {
             implementation("junit:junit:4.13.2")
