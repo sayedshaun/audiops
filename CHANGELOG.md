@@ -13,6 +13,8 @@ rename **Unreleased** to the version and date and start a new empty **Unreleased
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
 ### Added
 
 - Playing a recording or result now shows media controls in the notification shade and on the lock screen (play, pause, seek), so you can stop it from anywhere. Playback keeps going when you leave the screen that started it, pauses for calls and when headphones are unplugged, and continues across screen rotation.

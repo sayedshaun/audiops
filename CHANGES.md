@@ -818,3 +818,9 @@ Parakeet peak RSS 1.3 GB (Omnilingual 1.2 GB); model 639 MB. Output is punctuate
 - `Player.android.kt`: the `MediaPlayer` is replaced by a `MediaController` connected to the service; commands before the connection are queued; state is copied from the session and the position polled every 100 ms while playing; at the end the item rewinds and pauses (as before). Disposing the composition only releases the controller, so playing audio continues and the app picks up its state when reopened (also across rotation, which used to stop playback).
 - `AudioPlayer.toggle(id, title, subtitle)` and `PlayerBar(id, title, subtitle)`: the chosen recording uses its name; results use the input name and the tool; stems use the input name and the stem.
 - Checked on the phone emulator (Android 17), light and dark: playing shows the media controls in the shade with the file name; Pause in the shade with the app in the background pauses it, and the reopened app shows the paused position; Play in the app updates the shade; the end rewinds and pauses. Not checked: a physical phone, the lock screen, Bluetooth buttons.
+
+## 2026-12-09: prepare 0.8.0 (`release/0.8.0`)
+
+### Changed
+- CHANGELOG: **Unreleased** renamed to 0.8.0 (2026-12-09) with a fresh empty Unreleased section. Contents: playback in the notification shade and lock screen (Media3 media session). A minor release because it adds a feature. CI on `main` passed for PR #59; the R8 release build, signed with the debug key, ran playback with the notification, a transcription, a transcript export and text to speech on the emulator with no runtime errors.
+

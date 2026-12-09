@@ -1,13 +1,13 @@
 # Progress
 
-Snapshot as of 2026-11-28: v0.6.1 is prepared (notification prompt on first launch, gradient Outfit wordmark); v0.6.0 is released (sentences at pauses, speaker labels and names, sound suggestions, Kokoro voices, language-first tools). Updated in place; the history is in `CHANGES.md`.
+Snapshot as of 2026-12-09: v0.8.0 is prepared (playback controls in the notification shade and lock screen); v0.7.0 is released (two-pane Tools tab on tablets). Updated in place; the history is in `CHANGES.md`.
 
 ## Status
 
 Audiops is a Kotlin Multiplatform audio toolkit: fourteen tools on Android (Android only), a job queue with persistent history, and a Material 3 Expressive UI. Built, unit-tested, lint-checked, R8-built, and exercised end to end on an Android emulator.
 
 ### Done
-- **Playback notification (unreleased, `feature/playback-notification`):** playback runs in a Media3 media session (`PlaybackService`) with controls in the notification shade and lock screen; checked on the phone emulator.
+- **Playback notification (0.8.0):** playback runs in a Media3 media session (`PlaybackService`) with controls in the notification shade and lock screen; checked on the phone emulator.
 - **0.5.0 (prepared):** transcription cut at pauses with padded VAD utterances (sentences for the many-language and Bangla models; no word split between sections), speaker labels for files, naming speakers and remembered voices (on the device, Settings → Remembered voices), sound recognition with a suggested tool and Analyze's main sounds (Zipformer AudioSet tagger), ten Kokoro English voices, Language and Model sections first, modern selectors. All checked on the emulator, including the R8 build.
 - **Live meeting (unreleased, `feature/live-meeting`):** real-time meeting transcription with speakers (Silero VAD + the Settings transcription model + CAM++ speaker embeddings, live labels corrected by a final re-clustering), microphone foreground service, transcript/SRT/recording saved to Activity. Verified on the emulator with a 4-speaker test clip (all utterances labelled correctly).
 - **Tools tab redesign (unreleased, `feature/tools-top-bar`):** title bar instead of the hero card, Choose file and Record under the title, compact tiles, Recently used row.
